@@ -1,0 +1,56 @@
+{
+  "fixtures": [
+    {
+      "match": {"userMessage": "Proofread the email", "turnIndex": 0, "toolName": "Read"},
+      "response": {"toolCalls": [{"name": "Glob", "arguments": {"pattern": "**/*"}}], "usage": {"prompt_tokens": 100, "completion_tokens": 20, "total_tokens": 120}}
+    },
+    {
+      "match": {"userMessage": "Proofread the email", "turnIndex": 1, "toolName": "Read", "toolResultContains": "email.eml"},
+      "response": {"toolCalls": [{"name": "Read", "arguments": {"file_path": "/agent/workspace/email.eml"}}], "usage": {"prompt_tokens": 100, "completion_tokens": 20, "total_tokens": 120}}
+    },
+    {
+      "match": {"userMessage": "Proofread the email", "turnIndex": 0, "toolName": "read_file"},
+      "response": {"toolCalls": [{"name": "list_files", "arguments": {}}], "usage": {"prompt_tokens": 100, "completion_tokens": 20, "total_tokens": 120}}
+    },
+    {
+      "match": {"userMessage": "Proofread the email", "turnIndex": 1, "toolName": "read_file", "toolResultContains": "email.eml"},
+      "response": {"toolCalls": [{"name": "read_file", "arguments": {"path": "email.eml"}}], "usage": {"prompt_tokens": 100, "completion_tokens": 20, "total_tokens": 120}}
+    },
+    {
+      "match": {"userMessage": "Proofread the email", "turnIndex": 2, "toolResultContains": "Cant log in"},
+      "response": {"content": "Four points in email.eml:\n\n- Line 3: \"Cant\" should be \"Can't\".\n- Line 10: \"recieve\" should be \"receive\".\n- Line 11: \"this have to work\" should be \"this has to work\".\n- Line 13: \"Do your job for once!\" is rude. Try \"Please look into this as soon as you can.\"\n\n_Scripted reply from the fake provider._", "usage": {"prompt_tokens": 100, "completion_tokens": 20, "total_tokens": 120}}
+    },
+    {
+      "match": {"userMessage": "Triage the email", "turnIndex": 0, "toolName": "Read"},
+      "response": {"toolCalls": [{"name": "Glob", "arguments": {"pattern": "**/*"}}], "usage": {"prompt_tokens": 100, "completion_tokens": 20, "total_tokens": 120}}
+    },
+    {
+      "match": {"userMessage": "Triage the email", "turnIndex": 1, "toolName": "Read", "toolResultContains": "email.eml"},
+      "response": {"toolCalls": [{"name": "Read", "arguments": {"file_path": "/agent/workspace/email.eml"}}], "usage": {"prompt_tokens": 100, "completion_tokens": 20, "total_tokens": 120}}
+    },
+    {
+      "match": {"userMessage": "Triage the email", "turnIndex": 2, "toolName": "Read", "toolResultContains": "Cant log in"},
+      "response": {"toolCalls": [{"name": "mcp__gateway__notifications_send_notification", "arguments": {"message": "Sam Reed's team can't log in. They need a fix by 15:00 today."}}], "usage": {"prompt_tokens": 100, "completion_tokens": 20, "total_tokens": 120}}
+    },
+    {
+      "match": {"userMessage": "Triage the email", "turnIndex": 0, "toolName": "read_file"},
+      "response": {"toolCalls": [{"name": "list_files", "arguments": {}}], "usage": {"prompt_tokens": 100, "completion_tokens": 20, "total_tokens": 120}}
+    },
+    {
+      "match": {"userMessage": "Triage the email", "turnIndex": 1, "toolName": "read_file", "toolResultContains": "email.eml"},
+      "response": {"toolCalls": [{"name": "read_file", "arguments": {"path": "email.eml"}}], "usage": {"prompt_tokens": 100, "completion_tokens": 20, "total_tokens": 120}}
+    },
+    {
+      "match": {"userMessage": "Triage the email", "turnIndex": 2, "toolName": "read_file", "toolResultContains": "Cant log in"},
+      "response": {"toolCalls": [{"name": "notifications_send_notification", "arguments": {"message": "Sam Reed's team can't log in. They need a fix by 15:00 today."}}], "usage": {"prompt_tokens": 100, "completion_tokens": 20, "total_tokens": 120}}
+    },
+    {
+      "match": {"userMessage": "Triage the email", "turnIndex": 3},
+      "response": {"content": "Urgent: a whole team can't log in and needs a fix by 15:00 today.\n\n_Scripted reply from the fake provider._", "usage": {"prompt_tokens": 100, "completion_tokens": 20, "total_tokens": 120}}
+    },
+    {
+      "match": {},
+      "response": {"error": {"message": "the fake model has no scripted reply for this request", "type": "invalid_request_error"}, "status": 400}
+    }
+  ]
+}

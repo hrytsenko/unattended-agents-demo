@@ -1,0 +1,9 @@
+apiVersion: agents.example.com/v1alpha1
+kind: AgentRun
+metadata:
+  name: openai-proofread
+spec:
+  runtime: registry:5000/demo/agent-runtime/openai:dev
+  definition: registry:5000/demo/agent-definition/proofread:dev
+  model: gpt-5.6-luna
+  timeoutSeconds: 300

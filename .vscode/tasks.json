@@ -1,0 +1,81 @@
+{
+    "version": "2.0.0",
+    "tasks": [
+        {
+            "label": "Factory: Start platform",
+            "type": "shell",
+            "command": "docker compose -f platform/compose.yaml up -d --wait",
+            "presentation": {
+                "panel": "new",
+                "close": true
+            },
+            "problemMatcher": []
+        },
+        {
+            "label": "Factory: Stop platform",
+            "type": "shell",
+            "command": "docker compose -f platform/compose.yaml down",
+            "presentation": {
+                "panel": "new",
+                "close": true
+            },
+            "problemMatcher": []
+        },
+        {
+            "label": "Factory: Publish runtimes",
+            "type": "shell",
+            "command": "docker compose -f agents/runtimes/compose.yaml up; docker compose -f agents/runtimes/compose.yaml down",
+            "presentation": {
+                "panel": "new",
+                "close": true
+            },
+            "problemMatcher": []
+        },
+        {
+            "label": "Factory: Publish definitions",
+            "type": "shell",
+            "command": "docker compose -f agents/definitions/compose.yaml up; docker compose -f agents/definitions/compose.yaml down",
+            "presentation": {
+                "panel": "new",
+                "close": true
+            },
+            "problemMatcher": []
+        },
+        {
+            "label": "Factory: Run agents",
+            "type": "shell",
+            "command": "docker compose -f execution/compose.yaml up --force-recreate",
+            "presentation": {
+                "panel": "new"
+            },
+            "problemMatcher": []
+        },
+        {
+            "label": "Factory: Run claude",
+            "type": "shell",
+            "command": "docker compose -f execution/compose.yaml up --force-recreate claude-proofread claude-triage",
+            "presentation": {
+                "panel": "new"
+            },
+            "problemMatcher": []
+        },
+        {
+            "label": "Factory: Run openai",
+            "type": "shell",
+            "command": "docker compose -f execution/compose.yaml up --force-recreate openai-proofread openai-triage",
+            "presentation": {
+                "panel": "new"
+            },
+            "problemMatcher": []
+        },
+        {
+            "label": "Factory: Run tests",
+            "type": "shell",
+            "command": "uv run --directory tests pytest",
+            "presentation": {
+                "panel": "new"
+            },
+            "problemMatcher": []
+        }
+    ]
+}

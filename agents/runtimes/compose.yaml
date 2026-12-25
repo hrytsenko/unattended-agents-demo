@@ -1,0 +1,42 @@
+# Publishes the agent runtimes with `docker compose up`.
+name: factory-runtimes
+
+# Builds an image with BuildKit and pushes it.
+x-push: &push
+  image: moby/buildkit:v0.35.2-rootless
+  entrypoint:
+    - buildctl-daemonless.sh
+    - build
+    - --frontend=dockerfile.v0
+    - --local=context=/src
+  security_opt: [seccomp=unconfined, apparmor=unconfined, systempaths=unconfined]
+  networks:
+    - registry
+
+services:
+  claude:
+    <<: *push
+    command:
+      - --local=dockerfile=/src/claude
+      - --output=type=image,name=registry:5000/demo/agent-runtime/claude:dev,push=true,registry.insecure=true
+    volumes:
+      - .:/src:ro
+      - claude-cache:/home/user/.local/share/buildkit
+
+  openai:
+    <<: *push
+    command:
+      - --local=dockerfile=/src/openai
+      - --output=type=image,name=registry:5000/demo/agent-runtime/openai:dev,push=true,registry.insecure=true
+    volumes:
+      - .:/src:ro
+      - openai-cache:/home/user/.local/share/buildkit
+
+networks:
+  registry:
+    name: factory-registry
+    external: true
+
+volumes:
+  claude-cache:
+  openai-cache:

@@ -1,0 +1,23 @@
+{
+  "mcp": {
+    "tools": [
+      {
+        "name": "send_notification",
+        "description": "Send a notification.",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "message": {
+              "type": "string",
+              "description": "The text of the notification"
+            }
+          },
+          "required": [
+            "message"
+          ]
+        },
+        "result": "Notification sent"
+      }
+    ]
+  }
+}

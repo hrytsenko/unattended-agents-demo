@@ -1,0 +1,63 @@
+# Execute the agent runs via `docker compose up --force-recreate`.
+name: factory-runs
+
+x-environment: &environment
+  AGENT_GATEWAY_URL: http://gateway:4000
+  AGENT_REGISTRY_PLAIN_HTTP: "1"
+
+x-run: &run
+  pull_policy: always
+  networks:
+    - agents
+
+x-claude: &claude
+  <<: *run
+  image: localhost:15000/demo/agent-runtime/claude:dev
+  environment:
+    <<: *environment
+    AGENT_GATEWAY_KEY: ${CLAUDE_GATEWAY_KEY:?}
+
+x-openai: &openai
+  <<: *run
+  image: localhost:15000/demo/agent-runtime/openai:dev
+  environment:
+    <<: *environment
+    AGENT_GATEWAY_KEY: ${OPENAI_GATEWAY_KEY:?}
+
+services:
+  claude-proofread:
+    <<: *claude
+    volumes:
+      - ./runs/claude-proofread/run.yaml:/agent/run/run.yaml:ro
+      - ./workspace:/agent/workspace:ro
+      - claude-data:/agent/results
+
+  claude-triage:
+    <<: *claude
+    volumes:
+      - ./runs/claude-triage/run.yaml:/agent/run/run.yaml:ro
+      - ./workspace:/agent/workspace:ro
+      - claude-data:/agent/results
+
+  openai-proofread:
+    <<: *openai
+    volumes:
+      - ./runs/openai-proofread/run.yaml:/agent/run/run.yaml:ro
+      - ./workspace:/agent/workspace:ro
+      - openai-data:/agent/results
+
+  openai-triage:
+    <<: *openai
+    volumes:
+      - ./runs/openai-triage/run.yaml:/agent/run/run.yaml:ro
+      - ./workspace:/agent/workspace:ro
+      - openai-data:/agent/results
+
+networks:
+  agents:
+    name: factory-agents
+    external: true
+
+volumes:
+  claude-data:
+  openai-data:

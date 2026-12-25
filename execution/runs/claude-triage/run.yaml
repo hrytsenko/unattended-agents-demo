@@ -1,0 +1,9 @@
+apiVersion: agents.example.com/v1alpha1
+kind: AgentRun
+metadata:
+  name: claude-triage
+spec:
+  runtime: registry:5000/demo/agent-runtime/claude:dev
+  definition: registry:5000/demo/agent-definition/triage:dev
+  model: claude-haiku-5-5
+  timeoutSeconds: 300

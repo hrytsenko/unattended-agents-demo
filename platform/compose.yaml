@@ -1,0 +1,83 @@
+name: factory-platform
+
+services:
+  registry:
+    image: ghcr.io/project-zot/zot:v2.1.24
+    volumes:
+      - ./registry:/etc/zot:ro
+      - registry-data:/var/lib/registry
+    networks:
+      - agents
+      - registry
+    ports:
+      - "127.0.0.1:15000:5000"
+
+  gateway:
+    image: cr.agentgateway.dev/agentgateway:v1.8.1
+    command: ["-f", "/config/config.yaml"]
+    environment:
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY-}
+      ANTHROPIC_BASE_URL: ${ANTHROPIC_BASE_URL:?}
+      CLAUDE_GATEWAY_KEY: ${CLAUDE_GATEWAY_KEY:?}
+      OPENAI_API_KEY: ${OPENAI_API_KEY-}
+      OPENAI_BASE_URL: ${OPENAI_BASE_URL:?}
+      OPENAI_GATEWAY_KEY: ${OPENAI_GATEWAY_KEY:?}
+    volumes:
+      - ./gateway:/config:ro
+    networks:
+      - agents
+      - providers
+    ports:
+      - "127.0.0.1:16001:4001"
+
+  models:
+    image: ghcr.io/copilotkit/aimock:1.62.0
+    command: ["--fixtures", "/fixtures", "--host", "0.0.0.0", "--validate-on-load"]
+    environment:
+      AIMOCK_STRICT_TURN_INDEX: "1"
+    volumes:
+      - ./models:/fixtures:ro
+    networks:
+      - providers
+
+  tools:
+    image: ghcr.io/copilotkit/aimock:1.62.0
+    entrypoint: [node, dist/aimock-cli.js]
+    command: ["--config", "/config/config.json", "--host", "0.0.0.0", "--port", "4010"]
+    volumes:
+      - ./tools:/config:ro
+    networks:
+      - providers
+
+  # Healthy when all the other services are ready. `up --wait` waits for it.
+  healthcheck:
+    image: busybox:1.37
+    init: true # lets tail stop at once
+    command: ["tail", "-f", "/dev/null"]
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - |
+          wget -q -O /dev/null http://registry:5000/readyz || { echo "registry is not ready"; exit 1; }
+          wget -q -O /dev/null http://gateway:15021/healthz/ready || { echo "gateway is not ready"; exit 1; }
+          wget -q -O /dev/null http://models:4010/ready || { echo "models is not ready"; exit 1; }
+          wget -q -O /dev/null http://tools:4010/ready || { echo "tools is not ready"; exit 1; }
+      interval: 5s
+      timeout: 10s
+      retries: 5
+      start_period: 15s
+    networks:
+      - registry
+      - providers
+
+networks:
+  agents:
+    name: factory-agents
+    internal: true
+  providers:
+    name: factory-providers
+  registry:
+    name: factory-registry
+
+volumes:
+  registry-data:

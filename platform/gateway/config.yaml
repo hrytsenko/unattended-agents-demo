@@ -1,0 +1,40 @@
+gateways:
+  default:
+    port: 4000
+    apiKey:
+      mode: strict
+      keys:
+        - key: "$CLAUDE_GATEWAY_KEY"
+          metadata:
+            name: claude-runtime
+          allowedModels: ["claude-*"]
+        - key: "$OPENAI_GATEWAY_KEY"
+          metadata:
+            name: openai-runtime
+          allowedModels: ["gpt-*"]
+  ui:
+    port: 4001
+
+llm:
+  models:
+    - name: "claude-*"
+      provider: anthropic
+      params:
+        apiKey: "$ANTHROPIC_API_KEY"
+        baseUrl: "$ANTHROPIC_BASE_URL"
+    - name: "gpt-*"
+      provider: openAI
+      params:
+        apiKey: "$OPENAI_API_KEY"
+        baseUrl: "$OPENAI_BASE_URL"
+
+mcp:
+  gateways: [default]
+  prefixMode: always
+  targets:
+    - name: notifications
+      mcp:
+        host: http://tools:4010/mcp
+
+ui:
+  gateways: [ui]

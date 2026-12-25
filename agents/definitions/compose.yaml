@@ -1,0 +1,33 @@
+# Publish the agent definitions with `docker compose up`.
+name: factory-definitions
+
+# Pushes the whole folder as one artifact with ORAS.
+x-push: &push
+  image: ghcr.io/oras-project/oras:v1.5.0
+  entrypoint:
+    - oras
+    - push
+    - --plain-http
+    - --no-tty
+    - --artifact-type=application/vnd.example.agent-definition.v1
+  working_dir: /workspace
+  networks:
+    - registry
+
+services:
+  proofread:
+    <<: *push
+    command: ["registry:5000/demo/agent-definition/proofread:dev", "."]
+    volumes:
+      - ./proofread:/workspace:ro
+
+  triage:
+    <<: *push
+    command: ["registry:5000/demo/agent-definition/triage:dev", "."]
+    volumes:
+      - ./triage:/workspace:ro
+
+networks:
+  registry:
+    name: factory-registry
+    external: true

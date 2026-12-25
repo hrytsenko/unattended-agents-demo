@@ -1,0 +1,8 @@
+apiVersion: agents.example.com/v1alpha1
+kind: AgentDefinition
+metadata:
+  name: proofread
+spec:
+  task: Proofread the email in the workspace.
+  capabilities: [files.read]
+  maxTurns: 10

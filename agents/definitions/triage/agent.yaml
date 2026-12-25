@@ -1,0 +1,11 @@
+apiVersion: agents.example.com/v1alpha1
+kind: AgentDefinition
+metadata:
+  name: triage
+spec:
+  task: Triage the email in the workspace and send a notification if it is urgent.
+  capabilities: [files.read]
+  mcpServers:
+    - name: notifications
+      tools: [send_notification]
+  maxTurns: 10
