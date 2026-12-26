@@ -71,8 +71,7 @@ async def execute(run: Run, definition: Definition) -> Result:
     provider = OpenAIProvider(
         base_url=f"{run.gateway_url}/v1", api_key=run.gateway_key, use_responses=True
     )
-    # Skip telemetry, which would bypass the gateway.
-    config = RunConfig(model_provider=provider, tracing_disabled=True)
+    config = RunConfig(model_provider=provider)
     agent = Agent(
         name="agent",
         model=run.model,

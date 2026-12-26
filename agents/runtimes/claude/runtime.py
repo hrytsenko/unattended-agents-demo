@@ -58,7 +58,7 @@ async def execute(run: Run, definition: Definition) -> Result:
         env={
             "ANTHROPIC_BASE_URL": run.gateway_url,
             "ANTHROPIC_AUTH_TOKEN": run.gateway_key,
-            # Skip telemetry, which would bypass the gateway.
+            # Skip telemetry to Anthropic.
             "CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC": "1",
             "CLAUDE_CODE_MAX_RETRIES": "2",
         },

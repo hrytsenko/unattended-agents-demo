@@ -27,8 +27,9 @@ services:
     networks:
       - agents
       - providers
+      - telemetry
     ports:
-      - "127.0.0.1:16001:4001"
+      - "127.0.0.1:16010:4001"
 
   models:
     image: ghcr.io/copilotkit/aimock:1.62.0
@@ -49,10 +50,17 @@ services:
     networks:
       - providers
 
-  # Healthy when all the other services are ready. `up --wait` waits for it.
+  telemetry:
+    image: cr.jaegertracing.io/jaegertracing/jaeger:2.23.0
+    networks:
+      - telemetry
+      - default # to publish the port
+    ports:
+      - "127.0.0.1:17010:16686"
+
   healthcheck:
     image: busybox:1.37
-    init: true # lets tail stop at once
+    init: true
     command: ["tail", "-f", "/dev/null"]
     healthcheck:
       test:
@@ -62,6 +70,7 @@ services:
           wget -q -O /dev/null http://gateway:15021/healthz/ready || { echo "gateway is not ready"; exit 1; }
           wget -q -O /dev/null http://models:4010/ready || { echo "models is not ready"; exit 1; }
           wget -q -O /dev/null http://tools:4010/ready || { echo "tools is not ready"; exit 1; }
+          wget -q -O /dev/null http://telemetry:13133/status || { echo "telemetry is not ready"; exit 1; }
       interval: 5s
       timeout: 10s
       retries: 5
@@ -69,15 +78,19 @@ services:
     networks:
       - registry
       - providers
+      - telemetry
 
 networks:
   agents:
     name: factory-agents
     internal: true
-  providers:
-    name: factory-providers
   registry:
     name: factory-registry
+  providers:
+    name: factory-providers
+  telemetry:
+    name: factory-telemetry
+    internal: true
 
 volumes:
   registry-data:

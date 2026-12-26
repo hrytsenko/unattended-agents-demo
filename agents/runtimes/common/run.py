@@ -13,6 +13,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 
 import yaml
+from opentelemetry import trace
 
 AGENT_DIR = Path("/agent")
 RUN_FILE = AGENT_DIR / "run" / "run.yaml"
@@ -118,14 +119,18 @@ def main(runtime: str, execute: Callable[[Run, Definition], Awaitable[Result]]) 
     results_dir.mkdir(parents=True)
     shutil.copy(RUN_FILE, results_dir)
 
-    try:
-        result = asyncio.run(asyncio.wait_for(execute(run, definition), run.timeout_seconds))
-    except TimeoutError:
-        result = Result(error=f"stopped after {run.timeout_seconds} seconds")
-    except Exception as error:  # a run that has started must always report a result
-        result = Result(error=f"{type(error).__name__}: {error}")
+    attributes = {"agent.definition": definition.reference, "agent.run.id": run_id}
+    with trace.get_tracer("runtime").start_as_current_span(run.name, attributes=attributes) as span:
+        try:
+            result = asyncio.run(asyncio.wait_for(execute(run, definition), run.timeout_seconds))
+        except TimeoutError:
+            result = Result(error=f"stopped after {run.timeout_seconds} seconds")
+        except Exception as error:  # a run that has started must always report a result
+            result = Result(error=f"{type(error).__name__}: {error}")
+        failed = result.error is not None
+        if failed:
+            span.set_status(trace.StatusCode.ERROR)  # the report says why
 
-    failed = result.error is not None
     status = "failed" if failed else "succeeded"
     report = {
         "run": run.name,

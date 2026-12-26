@@ -3,9 +3,10 @@
 A demo factory for unattended agents: a platform, agents, and their execution.
 It shows a realistic way to build one:
 
+- Agents are split into a runtime and a definition.
 - Agents are versioned and stored in a registry.
 - Agents reach models and MCP tools through an AI gateway.
-- Each agent is split into a runtime and a definition.
+- Agent runs are recorded as traces.
 
 The split matters most: the definition says what to do, and the runtime decides how to do it.
 The same definition can run on different runtimes, and the same runtime can run different definitions.
@@ -53,7 +54,7 @@ In VS Code, the same `docker compose` steps are available under **Terminal > Run
 
 ## Layout
 
-- `platform/`: the shared services: registry, gateway, fake model provider and fake MCP server.
+- `platform/`: the shared services: registry, gateway, telemetry, fake model provider and fake MCP server.
 - `agents/runtimes/`: agent runtimes, based on the Claude Agent SDK and the OpenAI Agents SDK.
 - `agents/definitions/`: agent definitions, each with a task, instructions, capabilities and MCP tools.
 - `execution/runs/`: agent runs, which combine runtimes and definitions.
@@ -112,7 +113,7 @@ That is why the address in `execution/compose.yaml` differs from the one in a ru
 ## Models
 
 Runtimes reach models and MCP tools through the gateway, [agentgateway](https://agentgateway.dev).
-While the platform is running, you can browse it at <http://localhost:16001/ui>.
+While the platform is running, you can browse it at <http://localhost:16010/ui>.
 The fake model provider in this demo is [aimock](https://github.com/CopilotKit/aimock).
 
 A run names the model, so the same definition can run with different models:
@@ -161,6 +162,22 @@ Runtimes reach all MCP servers through the `/mcp` endpoint of the [gateway](#mod
 There, a tool is named `<server>_<tool>`, such as `notifications_send_notification`.
 The gateway's configuration, `platform/gateway/config.yaml`, says where each server is.
 A run fails if an MCP tool is missing, but if a call to one fails, the model gets the error and decides what to do.
+
+## Telemetry
+
+Each run is recorded as one [OpenTelemetry](https://opentelemetry.io) trace: the run itself, its model and tool calls, and the gateway requests behind them.
+The traces are stored in [Jaeger](https://www.jaegertracing.io).
+While the platform is running, you can browse them at <http://localhost:17010>, under the services `claude-runtime` and `openai-runtime`.
+They are kept in memory, so stopping the platform deletes them.
+
+The runtimes add only one span of their own, for the whole run. The rest come from the SDKs and the gateway.
+
+Spans don't include prompts, replies or tool data, because these can be sensitive.
+The exception is OpenAI's error message for a failed tool call, which can include some tool data.
+To include all of this content, change these variables in the runtimes' Dockerfiles and publish the runtimes again:
+
+- On Claude, set `OTEL_LOG_USER_PROMPTS`, `OTEL_LOG_TOOL_DETAILS` and `OTEL_LOG_TOOL_CONTENT` to `1`.
+- On OpenAI, set `OPENINFERENCE_HIDE_INPUTS`, `OPENINFERENCE_HIDE_OUTPUTS` and `OPENINFERENCE_HIDE_LLM_INVOCATION_PARAMETERS` to `false`.
 
 ## Tests
 
