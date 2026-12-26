@@ -1,15 +1,13 @@
 from contextlib import aclosing
 
 from claude_agent_sdk import (
-    AssistantMessage, ClaudeAgentOptions, Message, ResultError, ResultMessage, SystemMessage,
-    ToolResultBlock, ToolUseBlock, UserMessage, query,
+    ClaudeAgentOptions, Message, ResultError, ResultMessage, SystemMessage, query,
 )
-from definition import Definition
-from run import Result, Run, main
+from run import Definition, Result, Run, main
 
 
-class WorkspaceTools:
-    """The agent's file tools. They are built into the SDK."""
+class BuiltInTools:
+    """Tools for the agent's capabilities. They come with the SDK."""
 
     def __init__(self, definition: Definition):
         supported = {"files.read": ["Read", "Glob"]}
@@ -22,12 +20,11 @@ class WorkspaceTools:
         ]
 
 
-class GatewayTools:
-    """The agent's MCP tools. The SDK calls them itself, so this follows its messages."""
+class MCPTools:
+    """The agent's MCP tools."""
 
     def __init__(self, run: Run, definition: Definition):
         self.names = [f"mcp__gateway__{tool}" for tool in definition.mcp_tools]
-        self.calls = {}
         self.servers = {
             "gateway": {
                 "type": "http",
@@ -37,44 +34,31 @@ class GatewayTools:
         } if self.names else {}
 
     def check(self, message: Message) -> None:
-        """Fail the run if a tool is missing or a call to one fails. The SDK would carry on."""
+        """Fail the run if a tool is missing. The SDK would carry on."""
         if isinstance(message, SystemMessage) and message.subtype == "init":
             if missing := set(self.names) - set(message.data["tools"]):
                 raise RuntimeError(f"MCP tools not available: {', '.join(sorted(missing))}")
-        elif isinstance(message, AssistantMessage):
-            for block in message.content:
-                if isinstance(block, ToolUseBlock) and block.name in self.names:
-                    self.calls[block.id] = block.name
-        elif isinstance(message, UserMessage) and isinstance(message.content, list):
-            for block in message.content:
-                if isinstance(block, ToolResultBlock) and block.is_error:
-                    if name := self.calls.get(block.tool_use_id):
-                        raise RuntimeError(f"{name} failed: {block.content}")
 
 
 async def execute(run: Run, definition: Definition) -> Result:
-    workspace_tools = WorkspaceTools(definition)
-    gateway_tools = GatewayTools(run, definition)
+    built_in_tools = BuiltInTools(definition)
+    mcp_tools = MCPTools(run, definition)
     options = ClaudeAgentOptions(
         model=run.model,
         system_prompt=definition.instructions,
         max_turns=definition.max_turns,
         cwd=run.workspace,
-        tools=workspace_tools.names,
-        # File tools work inside cwd. Anything outside it needs an approval that nobody can give
-        # here, so it is denied. Don't add file tools to allowed_tools: it would approve every path.
-        # Unlisted gateway MCP tools remain visible in the schema, so allowed_tools denies calls to
-        # them at invocation time rather than hiding them client-side.
-        allowed_tools=gateway_tools.names,
-        mcp_servers=gateway_tools.servers,
-        # Ignore CLAUDE.md, settings and MCP servers found in the workspace.
-        setting_sources=[],
+        tools=built_in_tools.names,
+        # Exclude built-in tools from allowed to confine them to the workspace.
+        allowed_tools=mcp_tools.names,
+        mcp_servers=mcp_tools.servers,
         strict_mcp_config=True,
+        # Ignore any instructions or settings from the workspace.
+        setting_sources=[],
         env={
             "ANTHROPIC_BASE_URL": run.gateway_url,
             "ANTHROPIC_AUTH_TOKEN": run.gateway_key,
-            # Keep Claude Code's internal Haiku calls on the run's allowed model.
-            "ANTHROPIC_DEFAULT_HAIKU_MODEL": run.model,
+            # Skip telemetry, which would bypass the gateway.
             "CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC": "1",
             "CLAUDE_CODE_MAX_RETRIES": "2",
         },
@@ -83,11 +67,11 @@ async def execute(run: Run, definition: Definition) -> Result:
     try:
         async with aclosing(query(prompt=definition.task, options=options)) as messages:
             async for message in messages:
-                gateway_tools.check(message)
+                mcp_tools.check(message)
                 if isinstance(message, ResultMessage):
                     result = message
     except ResultError:
-        # Raised after the result message has arrived. That message says more, so use it.
+        # Raised after the result message, which says more.
         if result is None:
             raise
     if result is None:

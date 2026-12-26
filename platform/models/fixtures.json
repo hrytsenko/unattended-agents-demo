@@ -33,6 +33,10 @@
       "response": {"toolCalls": [{"name": "mcp__gateway__notifications_send_notification", "arguments": {"message": "Sam Reed's team can't log in. They need a fix by 15:00 today."}}], "usage": {"prompt_tokens": 100, "completion_tokens": 20, "total_tokens": 120}}
     },
     {
+      "match": {"userMessage": "Triage the email", "turnIndex": 3, "toolName": "Read", "toolResultContains": "Notification sent"},
+      "response": {"content": "Urgent: a whole team can't log in and needs a fix by 15:00 today.\n\n_Scripted reply from the fake provider._", "usage": {"prompt_tokens": 100, "completion_tokens": 20, "total_tokens": 120}}
+    },
+    {
       "match": {"userMessage": "Triage the email", "turnIndex": 0, "toolName": "read_file"},
       "response": {"toolCalls": [{"name": "list_files", "arguments": {}}], "usage": {"prompt_tokens": 100, "completion_tokens": 20, "total_tokens": 120}}
     },
@@ -45,7 +49,11 @@
       "response": {"toolCalls": [{"name": "notifications_send_notification", "arguments": {"message": "Sam Reed's team can't log in. They need a fix by 15:00 today."}}], "usage": {"prompt_tokens": 100, "completion_tokens": 20, "total_tokens": 120}}
     },
     {
-      "match": {"userMessage": "Triage the email", "turnIndex": 3},
+      "match": {"userMessage": "Triage the email", "turnIndex": 3, "toolName": "read_file", "toolResultContains": "Error: "},
+      "response": {"error": {"message": "the notification was not sent", "type": "invalid_request_error"}, "status": 400}
+    },
+    {
+      "match": {"userMessage": "Triage the email", "turnIndex": 3, "toolName": "read_file"},
       "response": {"content": "Urgent: a whole team can't log in and needs a fix by 15:00 today.\n\n_Scripted reply from the fake provider._", "usage": {"prompt_tokens": 100, "completion_tokens": 20, "total_tokens": 120}}
     },
     {

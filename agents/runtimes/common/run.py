@@ -1,13 +1,11 @@
-"""One run of an agent, from run.yaml to result.json.
-
-Each runtime.py calls `main` with its name and an async `execute(run, definition)`.
-"""
+"""What the runtimes share: loads a run and its definition, and stores the result."""
 
 import asyncio
 import json
 import os
 import shutil
 import socket
+import subprocess
 import sys
 from collections.abc import Awaitable, Callable
 from dataclasses import dataclass
@@ -15,14 +13,17 @@ from datetime import UTC, datetime
 from pathlib import Path
 
 import yaml
-from definition import Definition, load_definition
 
 AGENT_DIR = Path("/agent")
 RUN_FILE = AGENT_DIR / "run" / "run.yaml"
+DEFINITION_DIR = AGENT_DIR / "definition"
+ARTIFACT_TYPE = "application/vnd.example.agent-definition.v1"  # set by definitions/compose.yaml
 
 
 @dataclass(frozen=True)
 class Run:
+    """An agent run, from its manifest and the environment."""
+
     name: str
     definition: str  # its reference in the registry
     model: str
@@ -33,7 +34,22 @@ class Run:
 
 
 @dataclass(frozen=True)
+class Definition:
+    """An agent definition, as pulled from the registry."""
+
+    name: str
+    reference: str  # pinned by digest
+    instructions: str
+    task: str
+    capabilities: list[str]
+    mcp_tools: list[str]  # as the gateway names them: <server>_<tool>
+    max_turns: int
+
+
+@dataclass(frozen=True)
 class Result:
+    """The result of an agent run."""
+
     output: str | None = None
     input_tokens: int = 0
     output_tokens: int = 0
@@ -41,6 +57,7 @@ class Result:
 
 
 def load_run() -> Run:
+    """Load the run manifest."""
     document = yaml.safe_load(RUN_FILE.read_text("utf-8"))
     spec = document["spec"]
     return Run(
@@ -54,7 +71,46 @@ def load_run() -> Run:
     )
 
 
+def load_definition(reference: str) -> Definition:
+    """Pull a definition, unpack it and read it."""
+    manifest = json.loads(oras("manifest", "fetch", "--format", "json", reference))
+    if manifest["content"].get("artifactType") != ARTIFACT_TYPE:
+        raise ValueError(f"{reference} is not an agent definition")
+
+    pinned_reference = manifest["reference"]
+    oras("pull", "--output", str(DEFINITION_DIR), pinned_reference)
+    print(f"loaded {pinned_reference}")
+
+    document = yaml.safe_load((DEFINITION_DIR / "agent.yaml").read_text("utf-8"))
+    spec = document["spec"]
+    return Definition(
+        name=document["metadata"]["name"],
+        reference=pinned_reference,
+        instructions=(DEFINITION_DIR / "instructions.md").read_text("utf-8"),
+        task=spec["task"],
+        capabilities=spec.get("capabilities") or [],
+        mcp_tools=[
+            f"{server['name']}_{tool}"
+            for server in spec.get("mcpServers") or []
+            for tool in server["tools"]
+        ],
+        max_turns=spec["maxTurns"],
+    )
+
+
+def oras(*args: str) -> str:
+    """Run an ORAS command and return its output."""
+    plain_http = ["--plain-http"] if os.environ.get("AGENT_REGISTRY_PLAIN_HTTP") == "1" else []
+    done = subprocess.run(["oras", *args, *plain_http], capture_output=True, text=True, timeout=60)
+    if done.returncode:
+        raise RuntimeError(
+            done.stderr.strip() or done.stdout.strip() or f"oras exited with {done.returncode}"
+        )
+    return done.stdout
+
+
 def main(runtime: str, execute: Callable[[Run, Definition], Awaitable[Result]]) -> None:
+    """Execute the run and store its result. Each runtime passes its own `execute`."""
     run = load_run()
     definition = load_definition(run.definition)
     run_id = f"{datetime.now(UTC):%Y%m%dT%H%M%SZ}-{socket.gethostname()}"
@@ -74,7 +130,7 @@ def main(runtime: str, execute: Callable[[Run, Definition], Awaitable[Result]]) 
     report = {
         "run": run.name,
         "runtime": runtime,
-        "definition": {"digest": definition.digest},
+        "definition": definition.reference,
         "status": status,
         "output": result.output,
         "error": result.error,
