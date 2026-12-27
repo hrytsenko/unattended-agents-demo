@@ -1,0 +1,26 @@
+# Factory: an orchestrator runs an agent, which uses the shared services of the platform.
+
+...@shared/style
+
+orchestrator: Orchestrator {class: outside-box}
+
+agent: Agent {class: box}
+
+platform: Platform {
+  class: group
+  registry: Registry {class: box}
+  gateway: Gateway {class: box}
+  telemetry: Telemetry {class: box}
+}
+
+providers: Providers {
+  class: outside-group
+  models: Models {class: outside-box}
+  tools: MCP tools {class: outside-box}
+}
+
+orchestrator -> agent: run {class: flow}
+agent -> platform.registry: pull {class: flow}
+agent -> platform.gateway: call {class: flow}
+agent -> platform.telemetry: trace {class: flow}
+platform.gateway -> providers: call {class: flow}

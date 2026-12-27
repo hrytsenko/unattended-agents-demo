@@ -76,6 +76,15 @@
                 "panel": "new"
             },
             "problemMatcher": []
+        },
+        {
+            "label": "Slides: Render diagrams",
+            "type": "shell",
+            "command": "docker run --rm -v \"${workspaceFolder}/slides/diagrams:/work\" -w /work --entrypoint sh d2lang/d2:v0.12.1 -c 'set -e; for f in *.d2; do d2 $f; done'",
+            "presentation": {
+                "panel": "new"
+            },
+            "problemMatcher": []
         }
     ]
 }

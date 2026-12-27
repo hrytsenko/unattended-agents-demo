@@ -60,6 +60,7 @@ In VS Code, the same `docker compose` steps are available under **Terminal > Run
 - `execution/runs/`: agent runs, which combine runtimes and definitions.
 - `execution/workspace/`: the files the agents work on.
 - `tests/`: an end-to-end test.
+- `slides/`: a slide deck for the demo.
 
 ## Runs
 
@@ -136,7 +137,7 @@ This costs money and sends the workspace files that agents read to the providers
 
 ## Tools
 
-Agents can use two kinds of tools: built-in tools, which the runtime provides, and MCP tools, which the platform provides.
+Agents can use two kinds of tools: built-in tools, which the runtime provides, and MCP tools, which agents reach through the platform.
 The fake MCP server is also [aimock](https://github.com/CopilotKit/aimock).
 
 A definition lists the capabilities it needs, such as `files.read`:
@@ -163,7 +164,7 @@ There, a tool is named `<server>_<tool>`, such as `notifications_send_notificati
 The gateway's configuration, `platform/gateway/config.yaml`, says where each server is.
 A run fails if an MCP tool is missing, but if a call to one fails, the model gets the error and decides what to do.
 
-## Telemetry
+## Traces
 
 Each run is recorded as one [OpenTelemetry](https://opentelemetry.io) trace: the run itself, its model and tool calls, and the gateway requests behind them.
 The traces are stored in [Jaeger](https://www.jaegertracing.io).
@@ -190,3 +191,12 @@ uv run pytest       # add -s to see what Compose does
 ```
 
 If the platform is set up to use real models, the test makes real model calls, which cost money.
+
+## Slides
+
+The slide deck is published at <https://hrytsenko.github.io/unattended-agents-demo/>.
+Its source, `slides/deck.md`, is written in [Marp](https://marp.app), and a workflow publishes each change on `main` to GitHub Pages.
+Each diagram in it is a [D2](https://d2lang.com) specification with the SVG rendered from it.
+
+After you change a specification, render the SVG and commit both.
+In VS Code, use **Terminal > Run Task > Slides: Render diagrams**.

@@ -1,0 +1,32 @@
+# Agent: an orchestrator starts a run, which declares the two parts of an agent. The agent handles a workspace.
+
+...@shared/style
+
+layout: grid {
+  horizontal-gap: 240
+  vertical-gap: 70
+  map: |
+    orchestrator  run  agent      platform
+    _             _    workspace  _
+  |
+}
+
+orchestrator: Orchestrator {class: outside-box; height: fit}
+
+run: Run {class: box; height: fit}
+
+agent: Agent {
+  class: group
+  layout: grid {columns: 1; gap: 20; padding: 24}
+  runtime: Runtime {class: box}
+  definition: Definition {class: box}
+}
+
+platform: Platform {class: box; height: fit}
+
+workspace: Workspace {class: outside-box}
+
+orchestrator -> run: start {class: flow}
+run -> agent: declare {class: flow}
+agent -> platform: use {class: flow}
+agent -> workspace: handle {class: flow}

@@ -1,0 +1,68 @@
+# Styles that all diagrams import. Dashed boxes are outside the factory.
+# The height of a box is what its text needs, so it matches `height: fit`, which keeps a grid from stretching a box.
+
+vars: {
+  d2-config: {
+    layout-engine: elk
+    pad: 8
+  }
+}
+
+direction: right
+
+classes: {
+  box: {
+    width: 180
+    height: 51
+    style: {
+      fill: "#ffffff"
+      stroke: "#3447b3"
+      font-color: "#3447b3"
+      font-size: 26
+      bold: false
+      border-radius: 8
+    }
+  }
+  group: {
+    style: {
+      fill: "#f3f4fb"
+      stroke: "#3447b3"
+      font-color: "#3447b3"
+      font-size: 28
+      bold: true
+      border-radius: 8
+    }
+  }
+  outside-box: {
+    width: 180
+    height: 51
+    style: {
+      fill: "#ffffff"
+      stroke: "#3447b3"
+      stroke-dash: 2
+      font-color: "#1f2a6b"
+      font-size: 26
+      bold: false
+      border-radius: 8
+    }
+  }
+  outside-group: {
+    style: {
+      fill: "#ffffff"
+      stroke: "#3447b3"
+      stroke-dash: 2
+      font-color: "#1f2a6b"
+      font-size: 28
+      bold: true
+      border-radius: 8
+    }
+  }
+  flow: {
+    style: {
+      stroke: "#3447b3"
+      font-color: "#1f2a6b"
+      font-size: 22
+      italic: false
+    }
+  }
+}
