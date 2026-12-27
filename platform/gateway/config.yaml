@@ -41,4 +41,4 @@ ui:
 
 frontendPolicies:
   tracing:
-    host: telemetry:4317
+    host: collector:4317

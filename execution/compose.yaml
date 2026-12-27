@@ -4,13 +4,12 @@ name: factory-runs
 x-environment: &environment
   AGENT_GATEWAY_URL: http://gateway:4000
   AGENT_REGISTRY_PLAIN_HTTP: "1"
-  OTEL_EXPORTER_OTLP_ENDPOINT: http://telemetry:4318
+  OTEL_EXPORTER_OTLP_ENDPOINT: http://collector:4318
 
 x-run: &run
   pull_policy: always
   networks:
     - agents
-    - telemetry
 
 x-claude: &claude
   <<: *run
@@ -58,9 +57,6 @@ services:
 networks:
   agents:
     name: factory-agents
-    external: true
-  telemetry:
-    name: factory-telemetry
     external: true
 
 volumes:

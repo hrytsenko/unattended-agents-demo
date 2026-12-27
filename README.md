@@ -167,8 +167,10 @@ A run fails if an MCP tool is missing, but if a call to one fails, the model get
 ## Traces
 
 Each run is recorded as one [OpenTelemetry](https://opentelemetry.io) trace: the run itself, its model and tool calls, and the gateway requests behind them.
-The traces are stored in [Jaeger](https://www.jaegertracing.io).
-While the platform is running, you can browse them at <http://localhost:17010>, under the services `claude-runtime` and `openai-runtime`.
+The runtimes and the gateway send their parts of it to an [OpenTelemetry Collector](https://opentelemetry.io/docs/collector/), which forwards them to [Jaeger](https://www.jaegertracing.io).
+Runs can reach only the collector, so they can't read the traces of other runs.
+
+While the platform is running, you can browse the traces at <http://localhost:17010>, under the services `claude-runtime` and `openai-runtime`.
 They are kept in memory, so stopping the platform deletes them.
 
 The runtimes add only one span of their own, for the whole run. The rest come from the SDKs and the gateway.
@@ -194,7 +196,7 @@ If the platform is set up to use real models, the test makes real model calls, w
 
 ## Slides
 
-The slide deck is published at <https://hrytsenko.github.io/unattended-agents-demo/>.
+The slide deck is published at [GitHub Pages](https://hrytsenko.github.io/unattended-agents-demo/).
 Its source, `slides/deck.md`, is written in [Marp](https://marp.app), and a workflow publishes each change on `main` to GitHub Pages.
 Each diagram in it is a [D2](https://d2lang.com) specification with the SVG rendered from it.
 
