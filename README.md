@@ -5,6 +5,7 @@ It shows a realistic way to build one:
 
 - Agents are split into a runtime and a definition.
 - Agents are versioned and stored in a registry.
+- Agents run in an isolated network, without internet access.
 - Agents reach models and MCP tools through an AI gateway.
 - Agent runs are recorded as traces.
 

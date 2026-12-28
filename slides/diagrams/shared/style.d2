@@ -1,5 +1,4 @@
-# Styles that all diagrams import. Dashed boxes are outside the factory.
-# The height of a box is what its text needs, so it matches `height: fit`, which keeps a grid from stretching a box.
+# Styles that all diagrams import. AGENTS.md describes the convention behind them.
 
 vars: {
   d2-config: {
@@ -11,7 +10,7 @@ vars: {
 direction: right
 
 classes: {
-  box: {
+  component: {
     width: 180
     height: 51
     style: {
@@ -33,28 +32,24 @@ classes: {
       border-radius: 8
     }
   }
-  outside-box: {
+  artifact: {
     width: 180
     height: 51
     style: {
       fill: "#ffffff"
       stroke: "#3447b3"
-      stroke-dash: 2
-      font-color: "#1f2a6b"
+      stroke-dash: 4
+      font-color: "#3447b3"
       font-size: 26
       bold: false
       border-radius: 8
     }
   }
-  outside-group: {
+  external: {
     style: {
       fill: "#ffffff"
-      stroke: "#3447b3"
-      stroke-dash: 2
-      font-color: "#1f2a6b"
-      font-size: 28
-      bold: true
-      border-radius: 8
+      stroke: "#6b7280"
+      font-color: "#6b7280"
     }
   }
   flow: {

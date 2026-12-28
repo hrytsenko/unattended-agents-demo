@@ -1,0 +1,30 @@
+# Observable behavior: the agent and the gateway send spans to telemetry, which composes a trace that explains the run.
+
+...@shared/style
+
+layout: grid {
+  horizontal-gap: 200
+  vertical-gap: 90
+  map: |
+    run    agent      gateway
+    trace  telemetry  telemetry
+  |
+}
+
+run: Run {class: artifact}
+agent: Agent {class: component}
+gateway: Gateway {class: component}
+trace: Trace {class: artifact; height: fit}
+telemetry: Telemetry {
+  class: group
+  layout: grid {rows: 1; gap: 20; padding: 24}
+  collector: Collector {class: component; width: 246}
+  store: Trace store {class: component; width: 246}
+}
+
+run -> agent: declare {class: flow}
+agent -> gateway: call {class: flow}
+agent -> telemetry: send spans {class: flow}
+gateway -> telemetry: send spans {class: flow}
+telemetry -> trace: compose {class: flow}
+trace -> run: explain {class: flow}

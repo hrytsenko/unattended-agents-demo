@@ -19,6 +19,10 @@ li + li {
     margin-top: 0.3em;
 }
 
+a {
+    color: var(--accent);
+}
+
 p:has(> img:only-child) {
     text-align: center;
 }

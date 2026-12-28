@@ -1,0 +1,30 @@
+# Published versions: a run declares version tags, which identify the parts of an agent in the registry.
+
+...@shared/style
+
+layout: grid {
+  horizontal-gap: 200
+  vertical-gap: 90
+  map: |
+    run       orchestrator  agent
+    versions  registry      registry
+  |
+}
+
+run: Run {class: artifact}
+orchestrator: Orchestrator {class: [component; external]}
+agent: Agent {class: component}
+versions: Version tags {class: artifact; height: fit}
+registry: Registry {
+  class: group
+  layout: grid {rows: 1; gap: 20; padding: 24}
+  runtime: Runtime image {class: artifact; width: 246}
+  definition: Definition artifact {class: artifact; width: 246}
+}
+
+orchestrator -> run: start {class: flow}
+orchestrator -> agent: run {class: flow}
+run -> versions: declare {class: flow}
+versions -> registry: identify {class: flow}
+orchestrator -> registry: pull runtime {class: flow}
+agent -> registry: pull definition {class: flow}

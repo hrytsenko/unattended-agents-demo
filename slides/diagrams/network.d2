@@ -1,0 +1,31 @@
+# Isolated networks: a network policy lets an agent reach only the platform, and only the gateway reaches the providers.
+
+...@shared/style
+
+layout: grid {
+  horizontal-gap: 200
+  vertical-gap: 70
+  map: |
+    network  platform  providers
+    policy   platform  providers
+  |
+}
+
+network: Agent network {
+  class: group
+  layout: grid {columns: 1; gap: 20; padding: 24}
+  agent: Agent {class: component; width: 210}
+}
+policy: Network policy {class: artifact; height: fit}
+platform: Platform networks {
+  class: group
+  layout: grid {columns: 1; gap: 20; padding: 46} # as high as the title, to center the gateway
+  registry: Registry {class: component; width: 210}
+  gateway: Gateway {class: component; width: 210}
+  telemetry: Telemetry {class: component; width: 210}
+}
+providers: Providers {class: [component; external]; width: 210; height: fit}
+
+network -> platform: reach {class: flow}
+network -> policy: enforce {class: flow}
+platform.gateway -> providers: call {class: flow}

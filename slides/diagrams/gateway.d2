@@ -1,0 +1,33 @@
+# Controlled access: an agent calls the virtual models and servers that the gateway declares.
+
+...@shared/style
+
+layout: grid {
+  horizontal-gap: 200
+  vertical-gap: 70
+  map: |
+    agent        gateway        providers
+    virtual-key  provider-keys  _
+  |
+}
+
+agent: Agent {class: component; height: fit}
+gateway: Gateway {
+  class: group
+  layout: grid {columns: 1; gap: 20; padding: 24}
+  models: Virtual models {class: component; width: 210}
+  servers: Virtual servers {class: component; width: 210}
+}
+providers: Providers {
+  class: [group; external]
+  layout: grid {columns: 1; gap: 20; padding: 24}
+  models: Models {class: [component; external]; width: 210}
+  servers: MCP servers {class: [component; external]; width: 210}
+}
+virtual-key: Virtual key {class: artifact}
+provider-keys: Provider keys {class: [artifact; external]}
+
+agent -> gateway: call {class: flow}
+gateway -> providers: call {class: flow}
+agent -> virtual-key: use {class: flow}
+gateway -> provider-keys: use {class: flow}

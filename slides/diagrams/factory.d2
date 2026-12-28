@@ -2,21 +2,18 @@
 
 ...@shared/style
 
-orchestrator: Orchestrator {class: outside-box}
-
-agent: Agent {class: box}
-
+orchestrator: Orchestrator {class: [component; external]}
+agent: Agent {class: component}
 platform: Platform {
   class: group
-  registry: Registry {class: box}
-  gateway: Gateway {class: box}
-  telemetry: Telemetry {class: box}
+  registry: Registry {class: component}
+  gateway: Gateway {class: component}
+  telemetry: Telemetry {class: component}
 }
-
 providers: Providers {
-  class: outside-group
-  models: Models {class: outside-box}
-  tools: MCP tools {class: outside-box}
+  class: [group; external]
+  models: Models {class: [component; external]}
+  servers: MCP servers {class: [component; external]}
 }
 
 orchestrator -> agent: run {class: flow}

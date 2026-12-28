@@ -1,4 +1,4 @@
-# Agent: an orchestrator starts a run, which declares the two parts of an agent. The agent handles a workspace.
+# Agent: an orchestrator starts a run, which declares an agent.
 
 ...@shared/style
 
@@ -11,20 +11,16 @@ layout: grid {
   |
 }
 
-orchestrator: Orchestrator {class: outside-box; height: fit}
-
-run: Run {class: box; height: fit}
-
+orchestrator: Orchestrator {class: [component; external]; height: fit}
+run: Run {class: artifact; height: fit}
 agent: Agent {
   class: group
   layout: grid {columns: 1; gap: 20; padding: 24}
-  runtime: Runtime {class: box}
-  definition: Definition {class: box}
+  runtime: Runtime {class: component}
+  definition: Definition {class: artifact}
 }
-
-platform: Platform {class: box; height: fit}
-
-workspace: Workspace {class: outside-box}
+platform: Platform {class: component; height: fit}
+workspace: Workspace {class: [artifact; external]}
 
 orchestrator -> run: start {class: flow}
 run -> agent: declare {class: flow}
