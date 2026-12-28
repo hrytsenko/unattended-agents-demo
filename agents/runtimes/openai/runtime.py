@@ -15,7 +15,7 @@ class BuiltInTools:
 
     def __init__(self, run: Run, definition: Definition):
         self.root = run.workspace.resolve()
-        supported = {"files.read": [self.list_files, self.read_file]}
+        supported = {"read": [self.list_files, self.read_file]}
         if unsupported := set(definition.capabilities) - set(supported):
             raise ValueError(f"unsupported capabilities: {', '.join(sorted(unsupported))}")
         self.tools = [

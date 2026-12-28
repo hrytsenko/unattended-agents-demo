@@ -4,7 +4,7 @@ metadata:
   name: triage
 spec:
   task: Triage the email in the workspace and send a notification if it is urgent.
-  capabilities: [files.read]
+  capabilities: [read]
   mcpServers:
     - name: notifications
       tools: [send_notification]

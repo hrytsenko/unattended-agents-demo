@@ -4,5 +4,5 @@ metadata:
   name: proofread
 spec:
   task: Proofread the email in the workspace.
-  capabilities: [files.read]
+  capabilities: [read]
   maxTurns: 10

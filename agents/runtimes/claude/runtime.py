@@ -10,7 +10,7 @@ class BuiltInTools:
     """Tools for the agent's capabilities. They come with the SDK."""
 
     def __init__(self, definition: Definition):
-        supported = {"files.read": ["Read", "Glob"]}
+        supported = {"read": ["Read", "Glob"]}
         if unsupported := set(definition.capabilities) - set(supported):
             raise ValueError(f"unsupported capabilities: {', '.join(sorted(unsupported))}")
         self.names = [

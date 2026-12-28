@@ -144,11 +144,11 @@ This costs money and sends the workspace files that agents read to the providers
 Agents can use two kinds of tools: built-in tools, which the runtime provides, and MCP tools, which agents reach through the platform.
 The fake MCP server is also [aimock](https://github.com/CopilotKit/aimock).
 
-A definition lists the capabilities it needs, such as `files.read`:
+A definition lists the capabilities it needs, such as `read`:
 
 ```yaml
 spec:
-  capabilities: [files.read]
+  capabilities: [read]
 ```
 
 Each runtime provides them with its built-in tools.
