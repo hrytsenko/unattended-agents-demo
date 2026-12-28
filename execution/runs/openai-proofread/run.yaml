@@ -6,4 +6,4 @@ spec:
   runtime: registry:5000/demo/agent-runtime/openai:dev
   definition: registry:5000/demo/agent-definition/proofread:dev
   model: fast
-  timeoutSeconds: 300
+  timeout: 5m

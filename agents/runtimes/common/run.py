@@ -3,6 +3,7 @@
 import asyncio
 import json
 import os
+import re
 import shutil
 import socket
 import subprocess
@@ -26,9 +27,9 @@ class Run:
     """An agent run, from its manifest and the environment."""
 
     name: str
-    definition: str  # its reference in the registry
+    definition: str  # tagged reference
     model: str
-    timeout_seconds: int
+    timeout: int  # in seconds
     workspace: Path
     gateway_url: str
     gateway_key: str
@@ -65,11 +66,19 @@ def load_run() -> Run:
         name=document["metadata"]["name"],
         definition=spec["definition"],
         model=spec["model"],
-        timeout_seconds=spec["timeoutSeconds"],
+        timeout=parse_duration(spec["timeout"]),
         workspace=AGENT_DIR / "workspace",
         gateway_url=os.environ["AGENT_GATEWAY_URL"].rstrip("/"),
         gateway_key=os.environ["AGENT_GATEWAY_KEY"],
     )
+
+
+def parse_duration(duration: str) -> int:
+    """Convert a duration, such as 5m, to seconds."""
+    match = re.fullmatch(r"([0-9]+)([smh])", str(duration))
+    if not match:
+        raise ValueError(f"invalid duration: {duration}, expected a number with s, m or h")
+    return int(match[1]) * {"s": 1, "m": 60, "h": 3600}[match[2]]
 
 
 def load_definition(reference: str) -> Definition:
@@ -122,9 +131,9 @@ def main(runtime: str, execute: Callable[[Run, Definition], Awaitable[Result]]) 
     attributes = {"agent.definition": definition.reference, "agent.run.id": run_id}
     with trace.get_tracer("runtime").start_as_current_span(run.name, attributes=attributes) as span:
         try:
-            result = asyncio.run(asyncio.wait_for(execute(run, definition), run.timeout_seconds))
+            result = asyncio.run(asyncio.wait_for(execute(run, definition), run.timeout))
         except TimeoutError:
-            result = Result(error=f"stopped after {run.timeout_seconds} seconds")
+            result = Result(error=f"stopped after {run.timeout} seconds")
         except Exception as error:  # a run that has started must always report a result
             result = Result(error=f"{type(error).__name__}: {error}")
         failed = result.error is not None
