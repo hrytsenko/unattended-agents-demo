@@ -60,6 +60,7 @@ services:
 
   traces:
     image: cr.jaegertracing.io/jaegertracing/jaeger:2.23.0
+    tmpfs: /tmp # to prevent an anonymous volume
     networks:
       - telemetry
       - default # to publish the port
