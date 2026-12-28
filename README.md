@@ -118,16 +118,19 @@ Runtimes reach models and MCP tools through the gateway, [agentgateway](https://
 While the platform is running, you can browse it at <http://localhost:16010/ui>.
 The fake model provider in this demo is [aimock](https://github.com/CopilotKit/aimock).
 
-A run names the model, so the same definition can run with different models:
+A run names a virtual model, `fast` or `smart`, so it doesn't depend on a provider:
 
 ```yaml
 spec:
-  model: gpt-5.6-luna
+  model: smart
 ```
 
-The gateway allows only `claude-*` models for the Claude runtime and `gpt-*` models for the OpenAI runtime.
+The gateway maps it to a provider model and sets the reasoning effort.
+The provider model depends on the runtime, which the gateway recognizes by its key.
+For example, for the Claude runtime, the gateway maps `fast` to `claude-haiku-5-5` with low effort.
+Runs can't use provider models directly.
 
-To use real models, change these settings in `platform/.env`, add your API keys there, and start the platform again:
+To use real models, change these settings in `platform/.env` and add your API keys there:
 
 ```shell
 ANTHROPIC_BASE_URL=https://api.anthropic.com/v1

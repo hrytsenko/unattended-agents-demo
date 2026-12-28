@@ -7,26 +7,65 @@ gateways:
         - key: "$CLAUDE_GATEWAY_KEY"
           metadata:
             name: claude-runtime
-          allowedModels: ["claude-*"]
+          allowedModels: [fast, smart]
         - key: "$OPENAI_GATEWAY_KEY"
           metadata:
             name: openai-runtime
-          allowedModels: ["gpt-*"]
+          allowedModels: [fast, smart]
   ui:
     port: 4001
 
 llm:
+  virtualModels:
+    - name: fast
+      routing:
+        conditional:
+          targets:
+            - model: claude-haiku-5-5
+              when: apiKey.name == "claude-runtime"
+            - model: gpt-5.6-luna
+              when: apiKey.name == "openai-runtime"
+    - name: smart
+      routing:
+        conditional:
+          targets:
+            - model: claude-sonnet-5-6
+              when: apiKey.name == "claude-runtime"
+            - model: gpt-5.6-terra
+              when: apiKey.name == "openai-runtime"
   models:
-    - name: "claude-*"
+    - name: claude-haiku-5-5
+      visibility: internal
       provider: anthropic
       params:
         apiKey: "$ANTHROPIC_API_KEY"
         baseUrl: "$ANTHROPIC_BASE_URL"
-    - name: "gpt-*"
+      transformation:
+        output_config: '{"effort": "low"}'
+    - name: claude-sonnet-5-6
+      visibility: internal
+      provider: anthropic
+      params:
+        apiKey: "$ANTHROPIC_API_KEY"
+        baseUrl: "$ANTHROPIC_BASE_URL"
+      transformation:
+        output_config: '{"effort": "high"}'
+    - name: gpt-5.6-luna
+      visibility: internal
       provider: openAI
       params:
         apiKey: "$OPENAI_API_KEY"
         baseUrl: "$OPENAI_BASE_URL"
+      transformation:
+        reasoning: '{"effort": "low"}'
+    - name: gpt-5.6-terra
+      visibility: internal
+      provider: openAI
+      params:
+        apiKey: "$OPENAI_API_KEY"
+        baseUrl: "$OPENAI_BASE_URL"
+      transformation:
+        reasoning: '{"effort": "high"}'
 
 mcp:
   gateways: [default]
