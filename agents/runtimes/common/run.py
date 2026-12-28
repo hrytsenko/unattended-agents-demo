@@ -1,4 +1,4 @@
-"""What the runtimes share: loads a run and its definition, and stores the result."""
+"""What the runtimes share: loads a run and its definition, and stores the report."""
 
 import asyncio
 import json
@@ -26,11 +26,13 @@ ARTIFACT_TYPE = "application/vnd.example.agent-definition.v1"  # set by definiti
 class Run:
     """An agent run, from its manifest and the environment."""
 
+    id: str  # start time and container ID
     name: str
     definition: str  # tagged reference
     model: str
     timeout: int  # in seconds
-    workspace: Path
+    workspace_dir: Path
+    report_dir: Path
     gateway_url: str
     gateway_key: str
 
@@ -62,12 +64,16 @@ def load_run() -> Run:
     """Load the run manifest."""
     document = yaml.safe_load(RUN_FILE.read_text("utf-8"))
     spec = document["spec"]
+    run_id = f"{datetime.now(UTC):%Y%m%dT%H%M%SZ}-{socket.gethostname()}"
+    name = document["metadata"]["name"]
     return Run(
-        name=document["metadata"]["name"],
+        id=run_id,
+        name=name,
         definition=spec["definition"],
         model=spec["model"],
         timeout=parse_duration(spec["timeout"]),
-        workspace=AGENT_DIR / "workspace",
+        workspace_dir=AGENT_DIR / "workspace",
+        report_dir=AGENT_DIR / "reports" / name / run_id,
         gateway_url=os.environ["AGENT_GATEWAY_URL"].rstrip("/"),
         gateway_key=os.environ["AGENT_GATEWAY_KEY"],
     )
@@ -83,12 +89,12 @@ def parse_duration(duration: str) -> int:
 
 def load_definition(reference: str) -> Definition:
     """Pull a definition, unpack it and read it."""
-    manifest = json.loads(oras("manifest", "fetch", "--format", "json", reference))
+    manifest = json.loads(run_oras("manifest", "fetch", "--format", "json", reference))
     if manifest["content"].get("artifactType") != ARTIFACT_TYPE:
         raise ValueError(f"{reference} is not an agent definition")
 
     pinned_reference = manifest["reference"]
-    oras("pull", "--output", str(DEFINITION_DIR), pinned_reference)
+    run_oras("pull", "--output", str(DEFINITION_DIR), pinned_reference)
     print(f"loaded {pinned_reference}")
 
     document = yaml.safe_load((DEFINITION_DIR / "agent.yaml").read_text("utf-8"))
@@ -108,7 +114,7 @@ def load_definition(reference: str) -> Definition:
     )
 
 
-def oras(*args: str) -> str:
+def run_oras(*args: str) -> str:
     """Run an ORAS command and return its output."""
     plain_http = ["--plain-http"] if os.environ.get("AGENT_REGISTRY_PLAIN_HTTP") == "1" else []
     done = subprocess.run(["oras", *args, *plain_http], capture_output=True, text=True, timeout=60)
@@ -120,15 +126,13 @@ def oras(*args: str) -> str:
 
 
 def main(runtime: str, execute: Callable[[Run, Definition], Awaitable[Result]]) -> None:
-    """Execute the run and store its result. Each runtime passes its own `execute`."""
+    """Execute the run and store its report. Each runtime passes its own `execute`."""
     run = load_run()
     definition = load_definition(run.definition)
-    run_id = f"{datetime.now(UTC):%Y%m%dT%H%M%SZ}-{socket.gethostname()}"
-    results_dir = AGENT_DIR / "results" / definition.name / run_id
-    results_dir.mkdir(parents=True)
-    shutil.copy(RUN_FILE, results_dir)
+    run.report_dir.mkdir(parents=True)
+    shutil.copy(RUN_FILE, run.report_dir)
 
-    attributes = {"agent.definition": definition.reference, "agent.run.id": run_id}
+    attributes = {"agent.definition": definition.reference, "agent.run.id": run.id}
     with trace.get_tracer("runtime").start_as_current_span(run.name, attributes=attributes) as span:
         try:
             result = asyncio.run(asyncio.wait_for(execute(run, definition), run.timeout))
@@ -150,8 +154,8 @@ def main(runtime: str, execute: Callable[[Run, Definition], Awaitable[Result]]) 
         "error": result.error,
         "usage": {"inputTokens": result.input_tokens, "outputTokens": result.output_tokens},
     }
-    (results_dir / "result.json").write_text(json.dumps(report, indent=2), "utf-8")
-    print(f"{runtime}: {definition.name}/{run_id} {status}")
+    (run.report_dir / "report.json").write_text(json.dumps(report, indent=2), "utf-8")
+    print(f"{run.name}/{run.id} {status}")
     print(result.error if failed else result.output)
     print(f"tokens: {result.input_tokens} in, {result.output_tokens} out")
     sys.exit(1 if failed else 0)

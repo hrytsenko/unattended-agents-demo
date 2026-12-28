@@ -14,7 +14,7 @@ class BuiltInTools:
     """Tools for the agent's capabilities. The SDK has none for local files, so this adds them."""
 
     def __init__(self, run: Run, definition: Definition):
-        self.root = run.workspace.resolve()
+        self.root = run.workspace_dir.resolve()
         supported = {"read": [self.list_files, self.read_file]}
         if unsupported := set(definition.capabilities) - set(supported):
             raise ValueError(f"unsupported capabilities: {', '.join(sorted(unsupported))}")

@@ -87,10 +87,10 @@ A report shows how the run ended, the agent's reply, the tokens it used and the 
 Each start adds a folder to the volume:
 
 ```text
-triage/                              the definition's name
+claude-triage/                       the run's name
   20261224T160326Z-3f2a9c1b7d4e/     the start time in UTC, and the container's ID
     run.yaml                         a copy of the manifest
-    result.json                      the result
+    report.json                      the report
 ```
 
 If a run can't load its definition, nothing is stored and the error is only in the log.

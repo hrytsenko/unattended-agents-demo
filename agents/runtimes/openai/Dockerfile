@@ -7,7 +7,7 @@ COPY --from=ghcr.io/oras-project/oras:v1.5.0 /bin/oras /usr/local/bin/oras
 COPY openai/requirements.txt /tmp/requirements.txt
 RUN pip install --no-cache-dir -r /tmp/requirements.txt \
     && useradd --uid 1000 --create-home agent \
-    && install -d -o agent -g agent /agent/definition /agent/workspace /agent/results
+    && install -d -o agent -g agent /agent/definition /agent/workspace /agent/reports
 COPY common openai/runtime.py /app/
 ENV PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1
 

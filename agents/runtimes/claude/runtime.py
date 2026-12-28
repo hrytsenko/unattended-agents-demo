@@ -47,7 +47,7 @@ async def execute(run: Run, definition: Definition) -> Result:
         model=run.model,
         system_prompt=definition.instructions,
         max_turns=definition.max_turns,
-        cwd=run.workspace,
+        cwd=run.workspace_dir,
         tools=built_in_tools.names,
         # Exclude built-in tools from allowed to confine them to the workspace.
         allowed_tools=mcp_tools.names,
