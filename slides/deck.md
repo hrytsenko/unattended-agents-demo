@@ -3,7 +3,7 @@ marp: true
 theme: demo
 lang: en
 title: Unattended agents
-description: "A demo factory for unattended agents: a platform, agents, and their execution."
+description: "A demo factory for unattended agents: a platform, agents, and their runs."
 paginate: true
 ---
 
@@ -84,6 +84,6 @@ The demo factory has three parts:
 
 - **Platform.** Zot stores published agents, agentgateway controls access, Jaeger stores traces, and aimock emulates models and MCP servers.
 - **Agents.** Runtimes are written with the Claude Agent SDK and the OpenAI Agents SDK, and published with BuildKit. Definitions are written as code, in YAML and Markdown, and published with ORAS.
-- **Execution.** Docker Compose runs everything, from the platform to the agents.
+- **Runs.** Manifests are written as code, in YAML, and executed with Docker Compose, which also deploys the platform.
 
 Proceed to the code on [GitHub](https://github.com/hrytsenko/unattended-agents-demo).

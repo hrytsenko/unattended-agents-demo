@@ -25,7 +25,7 @@ def platform():
         compose("platform", "up", "--detach", "--wait")
         stack.callback(compose, "agents/runtimes", "down")
         stack.callback(compose, "agents/definitions", "down")
-        stack.callback(compose, "execution", "down")
+        stack.callback(compose, "runs", "down")
         yield
 
 
@@ -33,4 +33,4 @@ def test_every_run_succeeds(platform):
     """Publish agents and execute runs."""
     compose("agents/runtimes", "up", "--abort-on-container-failure")
     compose("agents/definitions", "up", "--abort-on-container-failure")
-    compose("execution", "up", "--force-recreate", "--abort-on-container-failure")
+    compose("runs", "up", "--force-recreate", "--abort-on-container-failure")

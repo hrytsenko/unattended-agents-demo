@@ -29,28 +29,28 @@ services:
   claude-proofread:
     <<: *claude
     volumes:
-      - ./runs/claude-proofread/run.yaml:/agent/run/run.yaml:ro
+      - ./manifests/claude-proofread.yaml:/agent/run/run.yaml:ro
       - ./workspace:/agent/workspace:ro
       - claude-data:/agent/reports
 
   claude-triage:
     <<: *claude
     volumes:
-      - ./runs/claude-triage/run.yaml:/agent/run/run.yaml:ro
+      - ./manifests/claude-triage.yaml:/agent/run/run.yaml:ro
       - ./workspace:/agent/workspace:ro
       - claude-data:/agent/reports
 
   openai-proofread:
     <<: *openai
     volumes:
-      - ./runs/openai-proofread/run.yaml:/agent/run/run.yaml:ro
+      - ./manifests/openai-proofread.yaml:/agent/run/run.yaml:ro
       - ./workspace:/agent/workspace:ro
       - openai-data:/agent/reports
 
   openai-triage:
     <<: *openai
     volumes:
-      - ./runs/openai-triage/run.yaml:/agent/run/run.yaml:ro
+      - ./manifests/openai-triage.yaml:/agent/run/run.yaml:ro
       - ./workspace:/agent/workspace:ro
       - openai-data:/agent/reports
 

@@ -12,7 +12,7 @@ The demo has three parts:
 
 - **Platform** combines shared services, such as the registry and the gateway, and defines the isolated networks that the other parts join. It includes mocks of models and MCP servers, so realistic agents can run without external dependencies.
 - **Agents** combine runtimes for Claude and OpenAI with bare-minimum definitions for a few tasks.
-- **Execution** combines agent runs with a sample workspace. For simplicity, all runs share the same read-only workspace.
+- **Runs** combine manifests of agent runs with a sample workspace. For simplicity, all runs share the same read-only workspace.
 
 ## Tests
 

@@ -1,6 +1,6 @@
 # Unattended agent demo
 
-A demo factory for unattended agents: a platform, agents, and their execution.
+A demo factory for unattended agents: a platform, agents, and their runs.
 It shows a realistic way to build one:
 
 - Agents are split into a runtime and a definition.
@@ -21,7 +21,7 @@ In the project folder:
 
 ```shell
 cp platform/.env.example platform/.env
-cp execution/.env.example execution/.env
+cp runs/.env.example runs/.env
 
 # start the platform
 docker compose -f platform/compose.yaml up --detach --wait
@@ -35,11 +35,11 @@ docker compose -f agents/definitions/compose.yaml up
 docker compose -f agents/definitions/compose.yaml down
 
 # run the agents
-docker compose -f execution/compose.yaml up --force-recreate
+docker compose -f runs/compose.yaml up --force-recreate
 ```
 
 The last command runs two sample definitions on both runtimes, four runs in total.
-All of them work on the same email, `execution/workspace/email.eml`:
+All of them work on the same email, `runs/workspace/email.eml`:
 
 - `proofread` points out mistakes and rude wording. It uses no MCP tools.
 - `triage` decides if the email is urgent. If it is, it sends a notification with an MCP tool.
@@ -47,7 +47,7 @@ All of them work on the same email, `execution/workspace/email.eml`:
 When you're done, clean up the runs and stop the platform:
 
 ```shell
-docker compose -f execution/compose.yaml down
+docker compose -f runs/compose.yaml down
 docker compose -f platform/compose.yaml down
 ```
 
@@ -58,27 +58,27 @@ In VS Code, the same `docker compose` steps are available under **Terminal > Run
 - `platform/`: the shared services: registry, gateway, telemetry, fake model providers and fake MCP server.
 - `agents/runtimes/`: agent runtimes, based on the Claude Agent SDK and the OpenAI Agents SDK.
 - `agents/definitions/`: agent definitions, each with a task, instructions, capabilities and MCP tools.
-- `execution/runs/`: agent runs, which combine runtimes and definitions.
-- `execution/workspace/`: the files the agents work on.
+- `runs/manifests/`: manifests of agent runs, which combine runtimes and definitions.
+- `runs/workspace/`: the files the agents work on.
 - `tests/`: an end-to-end test.
 - `slides/`: a slide deck for the demo.
 
 ## Runs
 
 An agent run combines a runtime, a definition and a model.
-Each run has a folder in `execution/runs/`, named `<runtime>-<definition>`.
-The manifest in it, `run.yaml`, specifies all three.
+Each run has a manifest in `runs/manifests/`, named `<runtime>-<definition>.yaml`.
+The manifest specifies all three.
 
-Docker Compose can't read the runtime image from the manifest, so `execution/compose.yaml` names it too.
+Docker Compose can't read the runtime image from the manifest, so `runs/compose.yaml` names it too.
 On Kubernetes, an operator would need only the manifest.
 
 The manifest doesn't name the files to work on.
-Instead, `execution/compose.yaml` mounts `execution/workspace/` into each container at `/agent/workspace/`, read-only.
+Instead, `runs/compose.yaml` mounts `runs/workspace/` into each container at `/agent/workspace/`, read-only.
 On Kubernetes, the manifest would also refer to a workspace, and either the operator or the runtime would set it up.
 
 When a container starts, the runtime in it:
 
-1. Pulls the definition named in `run.yaml` with [ORAS](https://oras.land) and unpacks it.
+1. Pulls the definition named in the manifest with [ORAS](https://oras.land) and unpacks it.
 2. Configures its SDK with the definition's task, instructions, tools and turn limit.
 3. Runs the agent, and stops it if it reaches the run's time limit.
 
@@ -110,7 +110,7 @@ Neither needs access to Docker, so both would also work in a CI job or a Kuberne
 
 Containers reach the registry at `registry:5000`, over a Docker network.
 Docker itself isn't on that network, so it pulls runtime images from the same registry at `localhost:15000`.
-That is why the address in `execution/compose.yaml` differs from the one in a run's manifest.
+That is why the address in `runs/compose.yaml` differs from the one in a run's manifest.
 
 ## Models
 

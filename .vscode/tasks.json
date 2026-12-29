@@ -44,7 +44,7 @@
         {
             "label": "Factory: Run agents",
             "type": "shell",
-            "command": "docker compose -f execution/compose.yaml up --force-recreate",
+            "command": "docker compose -f runs/compose.yaml up --force-recreate",
             "presentation": {
                 "panel": "new"
             },
@@ -53,7 +53,7 @@
         {
             "label": "Factory: Run claude",
             "type": "shell",
-            "command": "docker compose -f execution/compose.yaml up --force-recreate claude-proofread claude-triage",
+            "command": "docker compose -f runs/compose.yaml up --force-recreate claude-proofread claude-triage",
             "presentation": {
                 "panel": "new"
             },
@@ -62,7 +62,7 @@
         {
             "label": "Factory: Run openai",
             "type": "shell",
-            "command": "docker compose -f execution/compose.yaml up --force-recreate openai-proofread openai-triage",
+            "command": "docker compose -f runs/compose.yaml up --force-recreate openai-proofread openai-triage",
             "presentation": {
                 "panel": "new"
             },
