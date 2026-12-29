@@ -93,6 +93,7 @@ claude-triage/                       the run's name
     report.json                      the report
 ```
 
+If a run fails, its report has the error instead of the reply and the tokens.
 If a run can't load its definition, nothing is stored and the error is only in the log.
 
 ## Agents

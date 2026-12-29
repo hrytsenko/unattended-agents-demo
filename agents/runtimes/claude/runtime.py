@@ -1,8 +1,6 @@
 from contextlib import aclosing
 
-from claude_agent_sdk import (
-    ClaudeAgentOptions, Message, ResultError, ResultMessage, SystemMessage, query,
-)
+from claude_agent_sdk import ClaudeAgentOptions, Message, ResultMessage, SystemMessage, query
 from run import Definition, Result, Run, main
 
 
@@ -64,18 +62,17 @@ async def execute(run: Run, definition: Definition) -> Result:
         },
     )
     result = None
-    try:
-        async with aclosing(query(prompt=definition.task, options=options)) as messages:
-            async for message in messages:
-                mcp_tools.check(message)
-                if isinstance(message, ResultMessage):
-                    result = message
-    except ResultError:
-        # Raised after the result message, which says more.
-        if result is None:
-            raise
+    async with aclosing(query(prompt=definition.task, options=options)) as messages:
+        async for message in messages:
+            mcp_tools.check(message)
+            if isinstance(message, ResultMessage):
+                result = message
     if result is None:
         raise RuntimeError("the SDK returned no result")
+    # The SDK normally raises these errors itself.
+    if result.is_error or result.subtype != "success":
+        detail = "; ".join(result.errors or []) or result.result or result.subtype
+        raise RuntimeError(detail)
 
     usage = result.usage or {}
     input_tokens = sum(
@@ -83,9 +80,6 @@ async def execute(run: Run, definition: Definition) -> Result:
         for key in ("input_tokens", "cache_creation_input_tokens", "cache_read_input_tokens")
     )
     output_tokens = usage.get("output_tokens") or 0
-    if result.is_error or result.subtype != "success":
-        error = result.result or "; ".join(result.errors or []) or result.subtype
-        return Result(None, input_tokens, output_tokens, error)
     return Result(result.result or "", input_tokens, output_tokens)
 
 

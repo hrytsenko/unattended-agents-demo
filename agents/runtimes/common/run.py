@@ -52,28 +52,27 @@ class Definition:
 
 @dataclass(frozen=True)
 class Result:
-    """The result of an agent run."""
+    """The result of a successful agent run."""
 
-    output: str | None = None
-    input_tokens: int = 0
-    output_tokens: int = 0
-    error: str | None = None
+    output: str
+    input_tokens: int
+    output_tokens: int
 
 
 def load_run() -> Run:
     """Load the run manifest."""
     document = yaml.safe_load(RUN_FILE.read_text("utf-8"))
     spec = document["spec"]
-    run_id = f"{datetime.now(UTC):%Y%m%dT%H%M%SZ}-{socket.gethostname()}"
+    id = f"{datetime.now(UTC):%Y%m%dT%H%M%SZ}-{socket.gethostname()}"
     name = document["metadata"]["name"]
     return Run(
-        id=run_id,
+        id=id,
         name=name,
         definition=spec["definition"],
         model=spec["model"],
         timeout=parse_duration(spec["timeout"]),
         workspace_dir=AGENT_DIR / "workspace",
-        report_dir=AGENT_DIR / "reports" / name / run_id,
+        report_dir=AGENT_DIR / "reports" / name / id,
         gateway_url=os.environ["AGENT_GATEWAY_URL"].rstrip("/"),
         gateway_key=os.environ["AGENT_GATEWAY_KEY"],
     )
@@ -92,10 +91,8 @@ def load_definition(reference: str) -> Definition:
     manifest = json.loads(run_oras("manifest", "fetch", "--format", "json", reference))
     if manifest["content"].get("artifactType") != ARTIFACT_TYPE:
         raise ValueError(f"{reference} is not an agent definition")
-
     pinned_reference = manifest["reference"]
     run_oras("pull", "--output", str(DEFINITION_DIR), pinned_reference)
-    print(f"loaded {pinned_reference}")
 
     document = yaml.safe_load((DEFINITION_DIR / "agent.yaml").read_text("utf-8"))
     spec = document["spec"]
@@ -126,35 +123,41 @@ def run_oras(*args: str) -> str:
 
 
 def main(execute: Callable[[Run, Definition], Awaitable[Result]]) -> None:
-    """Execute the run and store its report. Each runtime passes its own `execute`."""
+    """Execute the run and store its report."""
     run = load_run()
+    print(f"loaded run {run.name}/{run.id}", file=sys.stderr)
     definition = load_definition(run.definition)
+    print(f"loaded definition {definition.reference}", file=sys.stderr)
     run.report_dir.mkdir(parents=True)
     shutil.copy(RUN_FILE, run.report_dir)
 
+    result = error = None
     attributes = {"agent.definition": definition.reference, "agent.run.id": run.id}
     with trace.get_tracer("runtime").start_as_current_span(run.name, attributes=attributes) as span:
+        # Catch every error, so that the run always gets a report.
         try:
             result = asyncio.run(asyncio.wait_for(execute(run, definition), run.timeout))
         except TimeoutError:
-            result = Result(error=f"stopped after {run.timeout} seconds")
-        except Exception as error:  # a run that has started must always report a result
-            result = Result(error=f"{type(error).__name__}: {error}")
-        failed = result.error is not None
-        if failed:
+            error = f"stopped after {run.timeout} seconds"
+        except Exception as exception:
+            error = f"{type(exception).__name__}: {exception}"
+        if error:
             span.set_status(trace.StatusCode.ERROR)  # the report says why
 
-    status = "failed" if failed else "succeeded"
     report = {
+        "id": run.id,
         "run": run.name,
         "definition": definition.reference,
-        "status": status,
-        "output": result.output,
-        "error": result.error,
-        "usage": {"inputTokens": result.input_tokens, "outputTokens": result.output_tokens},
+        "status": "failed" if error else "succeeded",
+        "error": error,
+        "output": result and result.output,
+        "usage": result and {
+            "inputTokens": result.input_tokens,
+            "outputTokens": result.output_tokens,
+        },
     }
-    (run.report_dir / "report.json").write_text(json.dumps(report, indent=2), "utf-8")
-    print(f"{run.name}/{run.id} {status}")
-    print(result.error if failed else result.output)
-    print(f"tokens: {result.input_tokens} in, {result.output_tokens} out")
-    sys.exit(1 if failed else 0)
+    (run.report_dir / "report.json").write_text(
+        json.dumps(report, indent=2, ensure_ascii=False) + "\n", "utf-8"
+    )
+    print(json.dumps(report, ensure_ascii=False))
+    sys.exit(1 if error else 0)

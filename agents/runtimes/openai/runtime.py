@@ -1,6 +1,4 @@
-from agents import (
-    Agent, MaxTurnsExceeded, OpenAIProvider, RunConfig, RunContextWrapper, Runner, function_tool,
-)
+from agents import Agent, OpenAIProvider, RunConfig, RunContextWrapper, Runner, function_tool
 from agents.mcp import MCPServerStreamableHttp, create_static_tool_filter
 from run import Definition, Result, Run, main
 
@@ -86,9 +84,6 @@ async def execute(run: Run, definition: Definition) -> Result:
         result = await Runner.run(
             agent, definition.task, max_turns=definition.max_turns, run_config=config
         )
-    except MaxTurnsExceeded as error:
-        usage = error.run_data.context_wrapper.usage
-        return Result(None, usage.input_tokens, usage.output_tokens, str(error))
     finally:
         await mcp_tools.cleanup()
     usage = result.context_wrapper.usage
