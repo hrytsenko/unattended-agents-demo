@@ -74,6 +74,10 @@ mcp:
     - name: notifications
       mcp:
         host: http://notifications-mcp:4010/mcp
+  policies:
+    mcpAuthorization:
+      rules:
+        - allow: mcp.tool.target == "notifications" && mcp.tool.name == "send_notification"
 
 ui:
   gateways: [ui]
