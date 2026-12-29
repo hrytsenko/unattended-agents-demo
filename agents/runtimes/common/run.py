@@ -125,7 +125,7 @@ def run_oras(*args: str) -> str:
     return done.stdout
 
 
-def main(runtime: str, execute: Callable[[Run, Definition], Awaitable[Result]]) -> None:
+def main(execute: Callable[[Run, Definition], Awaitable[Result]]) -> None:
     """Execute the run and store its report. Each runtime passes its own `execute`."""
     run = load_run()
     definition = load_definition(run.definition)
@@ -147,7 +147,6 @@ def main(runtime: str, execute: Callable[[Run, Definition], Awaitable[Result]]) 
     status = "failed" if failed else "succeeded"
     report = {
         "run": run.name,
-        "runtime": runtime,
         "definition": definition.reference,
         "status": status,
         "output": result.output,

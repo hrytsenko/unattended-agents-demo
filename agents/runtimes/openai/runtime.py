@@ -97,4 +97,4 @@ async def execute(run: Run, definition: Definition) -> Result:
 
 
 if __name__ == "__main__":
-    main("openai", execute)
+    main(execute)
