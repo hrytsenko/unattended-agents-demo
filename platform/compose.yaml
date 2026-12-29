@@ -1,3 +1,4 @@
+# Deploy the platform with `docker compose up`.
 name: factory-platform
 
 services:

@@ -1,4 +1,4 @@
-# Publishes the agent runtimes with `docker compose up`.
+# Publish the agent runtimes with `docker compose up`.
 name: factory-runtimes
 
 # Builds an image with BuildKit and pushes it.

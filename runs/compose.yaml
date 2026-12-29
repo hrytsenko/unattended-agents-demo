@@ -1,4 +1,4 @@
-# Execute the agent runs via `docker compose up --force-recreate`.
+# Execute the agent runs with `docker compose up --force-recreate`.
 name: factory-runs
 
 x-environment: &environment
