@@ -73,7 +73,7 @@ mcp:
   targets:
     - name: notifications
       mcp:
-        host: http://tools:4010/mcp
+        host: http://notifications-mcp:4010/mcp
 
 ui:
   gateways: [ui]

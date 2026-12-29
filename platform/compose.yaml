@@ -30,22 +30,32 @@ services:
     ports:
       - "127.0.0.1:16010:4001"
 
-  models:
+  anthropic-api:
     image: ghcr.io/copilotkit/aimock:1.62.0
     command: ["--fixtures", "/fixtures", "--host", "0.0.0.0", "--validate-on-load"]
     environment:
       AIMOCK_STRICT_TURN_INDEX: "1"
     volumes:
-      - ./models:/fixtures:ro
+      - ./providers/anthropic-api.json:/fixtures/fixtures.json:ro
     networks:
       - providers
 
-  tools:
+  openai-api:
+    image: ghcr.io/copilotkit/aimock:1.62.0
+    command: ["--fixtures", "/fixtures", "--host", "0.0.0.0", "--validate-on-load"]
+    environment:
+      AIMOCK_STRICT_TURN_INDEX: "1"
+    volumes:
+      - ./providers/openai-api.json:/fixtures/fixtures.json:ro
+    networks:
+      - providers
+
+  notifications-mcp:
     image: ghcr.io/copilotkit/aimock:1.62.0
     entrypoint: [node, dist/aimock-cli.js]
     command: ["--config", "/config/config.json", "--host", "0.0.0.0", "--port", "4010"]
     volumes:
-      - ./tools:/config:ro
+      - ./providers/notifications-mcp.json:/config/config.json:ro
     networks:
       - providers
 
@@ -77,8 +87,9 @@ services:
         - |
           wget -q -O /dev/null http://registry:5000/readyz || { echo "registry is not ready"; exit 1; }
           wget -q -O /dev/null http://gateway:15021/healthz/ready || { echo "gateway is not ready"; exit 1; }
-          wget -q -O /dev/null http://models:4010/ready || { echo "models is not ready"; exit 1; }
-          wget -q -O /dev/null http://tools:4010/ready || { echo "tools is not ready"; exit 1; }
+          wget -q -O /dev/null http://anthropic-api:4010/ready || { echo "anthropic-api is not ready"; exit 1; }
+          wget -q -O /dev/null http://openai-api:4010/ready || { echo "openai-api is not ready"; exit 1; }
+          wget -q -O /dev/null http://notifications-mcp:4010/ready || { echo "notifications-mcp is not ready"; exit 1; }
           wget -q -O /dev/null http://collector:13133/ || { echo "collector is not ready"; exit 1; }
           wget -q -O /dev/null http://traces:13133/status || { echo "traces is not ready"; exit 1; }
       interval: 5s

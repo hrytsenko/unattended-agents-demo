@@ -15,7 +15,7 @@ The same definition can run on different runtimes, and the same runtime can run 
 ## Usage
 
 You only need Docker.
-The demo comes with a fake model provider and a fake MCP server, so no real API keys are needed.
+The demo comes with fake model providers and a fake MCP server, so no real API keys are needed.
 
 In the project folder:
 
@@ -55,7 +55,7 @@ In VS Code, the same `docker compose` steps are available under **Terminal > Run
 
 ## Layout
 
-- `platform/`: the shared services: registry, gateway, telemetry, fake model provider and fake MCP server.
+- `platform/`: the shared services: registry, gateway, telemetry, fake model providers and fake MCP server.
 - `agents/runtimes/`: agent runtimes, based on the Claude Agent SDK and the OpenAI Agents SDK.
 - `agents/definitions/`: agent definitions, each with a task, instructions, capabilities and MCP tools.
 - `execution/runs/`: agent runs, which combine runtimes and definitions.
@@ -116,7 +116,7 @@ That is why the address in `execution/compose.yaml` differs from the one in a ru
 
 Runtimes reach models and MCP tools through the gateway, [agentgateway](https://agentgateway.dev).
 While the platform is running, you can browse it at <http://localhost:16010/ui>.
-The fake model provider in this demo is [aimock](https://github.com/CopilotKit/aimock).
+The fake model providers in this demo, one for Anthropic and one for OpenAI, are [aimock](https://github.com/CopilotKit/aimock).
 
 A run names a virtual model, `fast` or `smart`, so it doesn't depend on a provider:
 
