@@ -51,25 +51,7 @@
             "problemMatcher": []
         },
         {
-            "label": "Factory: Run claude",
-            "type": "shell",
-            "command": "docker compose -f runs/compose.yaml up --force-recreate claude-proofread claude-triage",
-            "presentation": {
-                "panel": "new"
-            },
-            "problemMatcher": []
-        },
-        {
-            "label": "Factory: Run openai",
-            "type": "shell",
-            "command": "docker compose -f runs/compose.yaml up --force-recreate openai-proofread openai-triage",
-            "presentation": {
-                "panel": "new"
-            },
-            "problemMatcher": []
-        },
-        {
-            "label": "Factory: Run tests",
+            "label": "Tests: Run end-to-end",
             "type": "shell",
             "command": "uv run --directory tests pytest",
             "presentation": {

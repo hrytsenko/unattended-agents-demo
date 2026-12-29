@@ -10,7 +10,7 @@
     },
     {
       "match": {"userMessage": "Proofread the email", "turnIndex": 2, "toolResultContains": "Cant log in"},
-      "response": {"content": "Four points in email.eml:\n\n- Line 3: \"Cant\" should be \"Can't\".\n- Line 10: \"recieve\" should be \"receive\".\n- Line 11: \"this have to work\" should be \"this has to work\".\n- Line 13: \"Do your job for once!\" is rude. Try \"Please look into this as soon as you can.\"\n\n_Scripted reply from the fake provider._", "usage": {"prompt_tokens": 100, "completion_tokens": 20, "total_tokens": 120}}
+      "response": {"content": "Four points in email.eml:\n\n- Line 3: \"Cant\" should be \"Can't\".\n- Line 10: \"recieve\" should be \"receive\".\n- Line 11: \"this have to work\" should be \"this has to work\".\n- Line 13: \"Do your job for once!\" is rude. Try \"Please look into this as soon as you can.\"\n\n_Scripted reply from the mock provider._", "usage": {"prompt_tokens": 100, "completion_tokens": 20, "total_tokens": 120}}
     },
     {
       "match": {"userMessage": "Triage the email", "turnIndex": 0},
@@ -30,11 +30,11 @@
     },
     {
       "match": {"userMessage": "Triage the email", "turnIndex": 3},
-      "response": {"content": "Urgent: a whole team can't log in and needs a fix by 15:00 today.\n\n_Scripted reply from the fake provider._", "usage": {"prompt_tokens": 100, "completion_tokens": 20, "total_tokens": 120}}
+      "response": {"content": "Urgent: a whole team can't log in and needs a fix by 15:00 today.\n\n_Scripted reply from the mock provider._", "usage": {"prompt_tokens": 100, "completion_tokens": 20, "total_tokens": 120}}
     },
     {
       "match": {},
-      "response": {"error": {"message": "the fake model has no scripted reply for this request", "type": "invalid_request_error"}, "status": 400}
+      "response": {"error": {"message": "the mock model has no scripted reply for this request", "type": "invalid_request_error"}, "status": 400}
     }
   ]
 }
